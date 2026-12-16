@@ -5,6 +5,7 @@
 > **面试 / 答辩材料**：[项目讲解 PDF（14 页）](docs/智办公项目讲解.pdf) · 可编辑源文件在 `docs/deck/`
 
 [![GitHub](https://img.shields.io/badge/GitHub-shiyifei05325%2Frag--agent--assistant-181717?logo=github)](https://github.com/shiyifei05325/rag-agent-assistant)
+[![tests](https://github.com/shiyifei05325/rag-agent-assistant/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/shiyifei05325/rag-agent-assistant/actions/workflows/tests.yml)
 
 「智办公」是一个可直接在本机运行的 RAG + Agent Web 应用：用 Streamlit 提供中文界面，用本地 Chroma 持久化知识库，通过 OpenAI 兼容接口调用 DeepSeek、硅基流动、智谱等厂商的大模型与向量模型，并用 LangChain 1.x / LangGraph 的 `create_agent` 实现工具调用循环。
 
