@@ -1,0 +1,24 @@
+# Streamlit 主题与运行配置
+# 与 app.py 的蓝白风格保持一致；修改后重启 streamlit run app.py 生效。
+
+[theme]
+# 浅色主题
+base = "light"
+# 主色：蓝色，用于按钮、选中态、链接等强调元素
+primaryColor = "#2563EB"
+# 页面与侧边栏背景
+backgroundColor = "#FFFFFF"
+# 次级背景：侧边栏、输入框、卡片等区域
+secondaryBackgroundColor = "#F1F5F9"
+# 正文文字颜色
+textColor = "#0F172A"
+# 字体：使用系统无衬线字体，保证中文显示效果
+font = "sans serif"
+
+[browser]
+# 关闭匿名使用数据统计，减少外部网络请求
+gatherUsageStats = false
+
+[server]
+# 单个上传文件大小上限（MB），支持上传较大的 PDF / Word 文档
+maxUploadSize = 50

@@ -1,0 +1,4 @@
+# 仅用于重新生成 docs/智办公项目讲解.pdf（非应用运行/测试依赖）
+# 安装：pip install -r requirements-deck.txt
+# 浏览器：优先使用本机 Edge；如无可执行 playwright install chromium
+playwright>=1.50,<2.0

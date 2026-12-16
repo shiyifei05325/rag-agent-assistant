@@ -1,0 +1,11 @@
+# 开发与测试依赖（仅运行测试时需要，运行应用不需要）
+# 安装命令：pip install -r requirements-dev.txt
+# 说明：先安装运行依赖，再安装测试依赖。
+
+-r requirements.txt
+
+# 单元测试框架
+pytest>=8,<10
+
+# 仅用于测试中动态生成 PDF 样本（验证页码级解析与来源引用），应用运行不依赖
+reportlab>=4,<6

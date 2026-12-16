@@ -1,0 +1,27 @@
+# 「RAG + Agent 智能办公助手」运行依赖
+# 适用环境：Windows + Python 3.13（可直接使用全局环境，无需创建虚拟环境）
+# 版本策略：使用 >=,< 区间约束，不锁死具体小版本；下限保证 API 可用，上限防止跨大版本破坏性变更。
+# 安装命令：pip install -r requirements.txt
+
+# --- LangChain 1.x 与 LangGraph（RAG、工具调用、Agent 编排） ---
+langchain>=1.0,<2.0
+langchain-openai>=1.0,<2.0
+langgraph>=1.0,<2.0
+langchain-text-splitters>=1.0,<2.0
+
+# --- 向量库与网页界面 ---
+chromadb>=1.0,<2.0
+streamlit>=1.40,<2.0
+
+# --- 文档解析（PDF / Word） ---
+pypdf>=5.0,<7.0
+python-docx>=1.1,<2.0
+
+# --- 联网搜索 ---
+# ddgs 是 duckduckgo-search 的新包名（旧包已停止维护）；代码中导入方式为：from ddgs import DDGS
+ddgs>=9.0,<10.0
+
+# --- 配置加载与时区数据 ---
+python-dotenv>=1.0,<2.0
+# Windows 上 zoneinfo 依赖 tzdata 提供 IANA 时区数据（current_time 工具使用 Asia/Shanghai）
+tzdata>=2024.1

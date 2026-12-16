@@ -1,0 +1,53 @@
+# ===== 环境变量与密钥 =====
+# 忽略真实配置，但保留 .env.example 模板
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# ===== Python 缓存与构建产物 =====
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+docs/deck/preview/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# ===== 虚拟环境（项目推荐使用全局环境，以下规则用于防止误提交） =====
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ===== 向量库持久化数据（保留目录占位文件） =====
+storage/chroma/*
+!storage/chroma/.gitkeep
+
+# ===== 文档目录：忽略用户上传的文档，只保留内置示例制度与占位文件 =====
+data/docs/*
+!data/docs/.gitkeep
+!data/docs/员工手册.md
+!data/docs/差旅与费用报销制度.md
+!data/docs/IT服务与信息安全指南.md
+
+# ===== 日志与临时文件 =====
+*.log
+logs/
+*.tmp
+*.bak
+~$*
+
+# ===== 编辑器与操作系统文件 =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
