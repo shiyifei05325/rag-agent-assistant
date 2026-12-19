@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智办公 · RAG + Agent 智能办公助手</title>
+  <meta name="description" content="智办公：一个可直接在本机运行的 RAG + Agent 智能办公助手。LangChain 1.x / LangGraph / Chroma / Streamlit，支持页码级来源引用、Function Calling 工具循环与 342 个自动化测试。" />
+  <meta property="og:title" content="智办公 · RAG + Agent 智能办公助手" />
+  <meta property="og:description" content="把企业制度文档变成可追溯的答案，把复杂的办公查询与计算交给会自动调用工具的智能体。" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Microsoft YaHei, sans-serif'%3E智%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --soft: #64748b;
+      --line: #dbe3ef;
+      --bg: #f6f8fc;
+      --card: #ffffff;
+      --blue: #2563eb;
+      --blue-deep: #1d4ed8;
+      --blue-ink: #0b1f52;
+      --blue-soft: #eff6ff;
+      --radius: 18px;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    /* ---------- 顶部导航 ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid rgba(219, 227, 239, 0.8);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+    .brand:hover { text-decoration: none; }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 17px;
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand small {
+      font-weight: 500;
+      color: var(--soft);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--blue); text-decoration: none; }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff !important;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .nav-cta:hover { background: #1e293b; text-decoration: none; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      background:
+        radial-gradient(900px 480px at 88% -10%, rgba(96, 165, 250, 0.45), transparent 62%),
+        radial-gradient(700px 420px at -6% 28%, rgba(129, 140, 248, 0.34), transparent 60%),
+        linear-gradient(128deg, #08173d 0%, #122f7f 46%, #1d4ed8 100%);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(90deg, transparent 8%, #000 78%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      padding: 84px 0 64px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: #bfdbfe;
+    }
+    .kicker::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #60a5fa;
+      box-shadow: 0 0 0 5px rgba(96, 165, 250, 0.22);
+    }
+
+    .hero h1 {
+      margin: 18px 0 6px;
+      font-size: clamp(36px, 5.6vw, 62px);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+
+    .hero h1 span {
+      display: block;
+      margin-top: 8px;
+      font-size: clamp(20px, 2.6vw, 30px);
+      font-weight: 600;
+      color: #dbeafe;
+      letter-spacing: 0.01em;
+    }
+
+    .hero .lead {
+      margin: 22px 0 0;
+      max-width: 760px;
+      font-size: 17px;
+      color: #dbe7ff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: #fff; color: #0b1f52; }
+    .btn-primary:hover { background: #eff6ff; }
+    .btn-ghost { border-color: rgba(255, 255, 255, 0.38); color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+    .hero-tags span {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: #e0ecff;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 44px;
+    }
+    .stat {
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+    }
+    .stat b {
+      display: block;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: #c7d9fb;
+    }
+
+    /* ---------- 通用区块 ---------- */
+    section.block { padding: 78px 0; }
+    section.block.alt { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3.4vw, 38px);
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+    }
+    .section-head p {
+      margin: 0;
+      max-width: 780px;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+    .section-head { margin-bottom: 36px; }
+
+    /* ---------- 亮点卡片 ---------- */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #bfdbfe;
+      box-shadow: var(--shadow);
+    }
+    .card .icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* ---------- 截图 ---------- */
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+    .shot {
+      margin: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 1px solid var(--line);
+      background: #eef3fb;
+    }
+    .shot figcaption {
+      padding: 14px 18px 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .shot figcaption b { color: var(--ink); }
+
+    .note {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 13px;
+    }
+
+    /* ---------- 流程 ---------- */
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+    .step {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 18px;
+    }
+    .step .num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: 0.14em;
+    }
+    .step h3 { margin: 8px 0 6px; font-size: 16px; }
+    .step p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .lanes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .lane {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .lane h3 { margin: 0 0 6px; font-size: 18px; }
+    .lane .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .lane ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+    .lane li + li { margin-top: 6px; }
+
+    /* ---------- 技术栈 ---------- */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .pill b { color: var(--ink); }
+
+    /* ---------- 快速开始 ---------- */
+    .start-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .codebox {
+      background: #0b1736;
+      color: #dbeafe;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.85;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    .codebox .c { color: #7dd3fc; }
+    .codebox .k { color: #93c5fd; }
+    .codebox .g { color: #86efac; }
+    .steps-list { margin: 0; padding: 0; list-style: none; }
+    .steps-list li {
+      position: relative;
+      padding: 0 0 18px 42px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .steps-list li:last-child { padding-bottom: 0; }
+    .steps-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .steps-list { counter-reset: step; }
+    .steps-list b { color: var(--ink); }
+
+    /* ---------- 边界说明 ---------- */
+    .boundary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .boundary .box {
+      padding: 22px 24px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .boundary .box h3 { margin: 0 0 8px; font-size: 16px; }
+    .boundary .box p, .boundary .box li { color: var(--muted); font-size: 14px; }
+    .boundary .box ul { margin: 8px 0 0; padding-left: 20px; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      background: #0b1736;
+      color: #c7d9fb;
+      padding: 40px 0 46px;
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    footer a { color: #dbeafe; }
+    footer .links { display: flex; flex-wrap: wrap; gap: 18px; }
+    footer .copy { color: #8fa9d9; }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 920px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .flow { grid-template-columns: repeat(2, 1fr); }
+      .start-grid, .lanes, .boundary { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .hero-inner { padding: 60px 0 48px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cards, .shots { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      section.block { padding: 56px 0; }
+      .brand small { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="智办公 首页">
+        <span class="brand-mark">智</span>
+        <span>智办公 <small>· RAG + Agent</small></span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#features">核心亮点</a>
+        <a href="#screens">界面预览</a>
+        <a href="#flow">工作流程</a>
+        <a href="#start">快速开始</a>
+      </nav>
+      <a class="nav-cta" href="https://github.com/shiyifei05325/rag-agent-assistant" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="kicker">ENTERPRISE AI WORKSPACE</div>
+        <h1>智办公<span>RAG + Agent 智能办公助手</span></h1>
+        <p class="lead">
+          把企业制度文档变成可追溯的答案，把复杂的办公查询与计算交给会自动调用工具的智能体。
+          先检索、再回答；需要实时信息或精确计算时，自动规划并连续调用工具。
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/shiyifei05325/rag-agent-assistant" target="_blank" rel="noopener">查看 GitHub 仓库</a>
+          <a class="btn btn-ghost" href="%E6%99%BA%E5%8A%9E%E5%85%AC%E9%A1%B9%E7%9B%AE%E8%AE%B2%E8%A7%A3.pdf" target="_blank" rel="noopener">阅读 14 页讲解 PDF</a>
+          <a class="btn btn-ghost" href="#start">快速开始</a>
+        </div>
+        <div class="hero-tags">
+          <span>🔎 页码级来源</span>
+          <span>🛠 Function Calling</span>
+          <span>🧠 多轮记忆</span>
+          <span>🗂 Chroma 本地持久化</span>
+          <span>🇨🇳 中文优先</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>342</b><span>自动化测试，全部通过</span></div>
+          <div class="stat"><b>4</b><span>智能体工具，自主选择调用</span></div>
+          <div class="stat"><b>14 页</b><span>项目讲解 PDF，面试 / 答辩可用</span></div>
+          <div class="stat"><b>3 份</b><span>数据自洽的示例制度文档</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">HIGHLIGHTS</p>
+          <h2>不只是「调一次大模型 API」</h2>
+          <p>项目重点在工程闭环：文档解析与真实页码、索引元数据与 Embedding 模型兼容检测、检索与引用口径统一、工具白名单与失败降级、配置与密钥保护、会话记忆与可复现测试。</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="icon">📄</div>
+            <h3>页码级来源引用</h3>
+            <p>PDF 用 pypdf 逐页提取并保留 1-based 真实页码；DOCX、TXT、Markdown 统一标记「未分页」。来源按「文件名 + 页码」去重，回答附原文片段与相关度。</p>
+          </article>
+          <article class="card">
+            <div class="icon">🤖</div>
+            <h3>LangGraph 工具循环</h3>
+            <p>基于 LangChain 1.x 的 <code>create_agent</code>，模型自主调用知识库检索、DuckDuckGo 联网搜索、安全计算器与当前时间四个工具，支持多步连续调用。</p>
+          </article>
+          <article class="card">
+            <div class="icon">🧮</div>
+            <h3>AST 白名单安全计算器</h3>
+            <p>不使用 eval / exec，只允许数字、四则运算、幂与白名单数学函数；限制表达式长度、节点数、指数与结果范围，拒绝代码注入与资源耗尽。</p>
+          </article>
+          <article class="card">
+            <div class="icon">🛡</div>
+            <h3>索引兼容检测与原子重建</h3>
+            <p>Chroma 集合记录 embedding_model 等元数据，换模型自动拦截并提示重建；重建时先完成全部向量化，再以 staging / backup 集合原子替换并支持回滚。</p>
+          </article>
+          <article class="card">
+            <div class="icon">💬</div>
+            <h3>多轮会话记忆</h3>
+            <p>RAG 与 Agent 共享同一份会话历史，只保留最近若干轮；RAG 追问时自动改写为独立查询再检索，改写失败自动回退原问题。</p>
+          </article>
+          <article class="card">
+            <div class="icon">🧯</div>
+            <h3>全链路失败降级</h3>
+            <p>未检索到资料时短路拒答；联网搜索超时 / 失败 / 空结果返回中文提示；鉴权、限流、网络异常与步数超限均转为中文错误，页面不崩溃。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt" id="screens">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">SCREENSHOTS</p>
+          <h2>界面预览</h2>
+          <p>蓝白主题的 Streamlit 中文界面：状态、操作与证据同屏。来源卡片、工具调用轨迹与配置脱敏信息一目了然。</p>
+        </div>
+        <div class="shots">
+          <figure class="shot">
+            <img src="screenshots/01-home.png" alt="智办公首页" loading="lazy" />
+            <figcaption><b>图 1 · 首页</b>：蓝白主视觉、模式切换、知识库状态卡、文档上传与示例问题。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/02-rag-answer.png" alt="RAG 问答与来源卡片" loading="lazy" />
+            <figcaption><b>图 2 · RAG 问答</b>：答案引用《员工手册》，来源卡片展示文件名、页码、相关度与围绕查询选取的原文片段。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/03-agent-tools.png" alt="Agent 多步工具调用" loading="lazy" />
+            <figcaption><b>图 3 · Agent 多步任务</b>：<code>knowledge_base → calculator</code>，工具参数、返回节选与 2000 元结果可见。</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="screenshots/04-pdf-page-source.png" alt="上传 PDF 后返回真实页码" loading="lazy" />
+            <figcaption><b>图 4 · 上传 PDF 真实页码</b>：上传 2 页中文 PDF 并重建索引后，引用与来源卡片显示 <code>差旅补充规定.pdf</code> 第 2 页。</figcaption>
+          </figure>
+        </div>
+        <p class="note">
+          说明：以上截图使用本地 Mock 服务与示例文档录制（界面中显示 <code>Embedding：mock-embedding</code>），仅用于展示界面、来源卡片与工具轨迹，不代表真实大模型回答；真实厂商模型效果需配置 API Key 后复验。
+        </p>
+      </div>
+    </section>
+
+    <section class="block" id="flow">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">HOW IT WORKS</p>
+          <h2>两条主线，一个闭环</h2>
+          <p>一条是「有据可查」的 RAG 知识库问答，一条是「会动手」的 Agent 工具循环；两者共享会话记忆与本地知识库。</p>
+        </div>
+        <div class="flow">
+          <div class="step">
+            <div class="num">STEP 01</div>
+            <h3>文档解析</h3>
+            <p>PDF / DOCX / TXT / Markdown 统一加载，保留真实页码，按中文标点递归切分。</p>
+          </div>
+          <div class="step">
+            <div class="num">STEP 02</div>
+            <h3>向量索引</h3>
+            <p>OpenAI 兼容 Embedding 批量向量化，写入本地 Chroma；索引元数据记录模型与切分参数。</p>
+          </div>
+          <div class="step">
+            <div class="num">STEP 03</div>
+            <h3>检索与工具</h3>
+            <p>RAG 先改写追问再检索 Top-K；Agent 由模型决定调用知识库、搜索、计算器或时间工具。</p>
+          </div>
+          <div class="step">
+            <div class="num">STEP 04</div>
+            <h3>可追溯答案</h3>
+            <p>严格依据资料作答并标注来源；资料不足时明确拒答，工具轨迹与来源卡片全程可见。</p>
+          </div>
+        </div>
+        <div class="lanes">
+          <div class="lane">
+            <span class="tag">RAG 知识库问答</span>
+            <h3>先检索，再回答</h3>
+            <ul>
+              <li>多轮追问自动改写为独立查询，失败回退原问题</li>
+              <li>空检索短路拒答，不调用大模型编造</li>
+              <li>引用格式统一：<code>[来源: 文件名 第 x 页]</code></li>
+              <li>来源按「文件名 + 页码」去重，展示相关度与聚焦片段</li>
+            </ul>
+          </div>
+          <div class="lane">
+            <span class="tag">Agent 智能体</span>
+            <h3>会规划，也会用工具</h3>
+            <ul>
+              <li><code>knowledge_base</code>：检索本地知识库并回收来源</li>
+              <li><code>web_search</code>：DuckDuckGo 联网搜索，标注为不可信外部资料</li>
+              <li><code>calculator</code>：AST 白名单安全求值</li>
+              <li><code>current_time</code>：支持时区的当前日期、时间与星期</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">TECH STACK</p>
+          <h2>技术栈</h2>
+          <p>现代 LangChain 1.x + LangGraph 技术栈，全部组件均可在本机运行，不依赖付费专有服务。</p>
+        </div>
+        <div class="pills">
+          <span class="pill"><b>Python</b> 3.13</span>
+          <span class="pill"><b>Streamlit</b> 1.68</span>
+          <span class="pill"><b>LangChain</b> 1.x</span>
+          <span class="pill"><b>LangGraph</b> 1.x</span>
+          <span class="pill"><b>Chroma</b> 1.x</span>
+          <span class="pill"><b>OpenAI 兼容接口</b> DeepSeek / 硅基流动 / 智谱</span>
+          <span class="pill"><b>DuckDuckGo</b> ddgs</span>
+          <span class="pill"><b>pytest</b> 342 用例</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="start">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">QUICK START</p>
+          <h2>五分钟在本机跑起来</h2>
+          <p>环境要求：Python 3.13、Windows PowerShell（或 Linux / macOS 终端）。在项目目录中依次执行：</p>
+        </div>
+        <div class="start-grid">
+          <pre class="codebox"><span class="c"># 1. 克隆仓库</span>
+git clone https://github.com/shiyifei05325/rag-agent-assistant.git
+cd rag-agent-assistant
+
+<span class="c"># 2. 安装运行依赖</span>
+pip install -r requirements.txt
+
+<span class="c"># 3. 复制配置模板并填写两组 API Key</span>
+Copy-Item .env.example .env
+notepad .env
+
+<span class="c"># 4. 检查配置（只输出缺失项与脱敏结果）</span>
+python config.py
+
+<span class="c"># 5. 启动应用</span>
+streamlit run app.py</pre>
+          <ol class="steps-list">
+            <li><b>准备 API Key</b>：默认模板中 LLM 使用 DeepSeek，Embedding 使用硅基流动；也提供智谱示例。DeepSeek 不提供 Embedding 接口，需单独配置 Embedding 厂商。</li>
+            <li><b>构建知识库</b>：启动后在侧边栏点击「重建知识库索引」，或运行 <code>python scripts/build_index.py</code>。</li>
+            <li><b>开始提问</b>：在 RAG 模式问「入职满 3 年的员工有几天年假？」，在 Agent 模式试试差旅报销多步算例。</li>
+            <li><b>离线演示（可选）</b>：没有 Key 时可运行 <code>python scripts/mock_openai_server.py</code>，用本地 Mock 服务完整体验界面与链路。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block alt">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">TRANSPARENCY</p>
+          <h2>边界与验证</h2>
+          <p>项目如实区分「已验证」与「待验证」，不把 Mock 演示包装成真实模型效果。</p>
+        </div>
+        <div class="boundary">
+          <div class="box">
+            <h3>✅ 已验证</h3>
+            <ul>
+              <li>342 个 pytest 用例全部通过（无失败、无跳过），测试不访问真实网络与真实 API</li>
+              <li>Streamlit AppTest 走通完整 UI 流程：重建索引 → RAG 年假 8 天 → Agent 差旅 2000 元 → 多轮追问 → 清空对话</li>
+              <li>浏览器上传 2 页中文 PDF 并重建后，回答引用 PDF 第 2 页真实页码</li>
+              <li>GitHub Actions 在 Ubuntu + Python 3.13 上运行全量测试通过</li>
+              <li>联网搜索超时 / 异常路径返回中文提示而不崩溃</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>⏳ 需自行复验</h3>
+            <ul>
+              <li>真实 DeepSeek / 硅基流动 / 智谱模型下的回答质量与工具选择准确率</li>
+              <li>真实 Embedding 检索效果与 DuckDuckGo 成功搜索路径（取决于本机网络）</li>
+              <li>建议配置 Key 后按 README 第 15.3 节逐项复验</li>
+            </ul>
+            <p style="margin:12px 0 0">示例制度中的部门、金额与流程均为虚构演示内容；仓库不包含任何真实 API Key。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>
+        <div style="font-weight:700;color:#fff;font-size:15px">智办公 · RAG + Agent 智能办公助手</div>
+        <div class="copy">© 2026 shiyifei05325 · MIT License</div>
+      </div>
+      <div class="links">
+        <a href="https://github.com/shiyifei05325/rag-agent-assistant" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/shiyifei05325/rag-agent-assistant/releases" target="_blank" rel="noopener">发布版本</a>
+        <a href="%E6%99%BA%E5%8A%9E%E5%85%AC%E9%A1%B9%E7%9B%AE%E8%AE%B2%E8%A7%A3.pdf" target="_blank" rel="noopener">讲解 PDF</a>
+        <a href="https://github.com/shiyifei05325/rag-agent-assistant/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

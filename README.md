@@ -2,10 +2,16 @@
 
 > 把企业制度文档变成可追溯的答案，把复杂的办公查询与计算交给会自动调用工具的智能体。
 
+> **在线主页**：[智办公项目主页（GitHub Pages）](https://shiyifei05325.github.io/rag-agent-assistant/)
+>
 > **面试 / 答辩材料**：[项目讲解 PDF（14 页）](docs/智办公项目讲解.pdf) · 可编辑源文件在 `docs/deck/`
 
 [![GitHub](https://img.shields.io/badge/GitHub-shiyifei05325%2Frag--agent--assistant-181717?logo=github)](https://github.com/shiyifei05325/rag-agent-assistant)
 [![tests](https://github.com/shiyifei05325/rag-agent-assistant/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/shiyifei05325/rag-agent-assistant/actions/workflows/tests.yml)
+[![release](https://img.shields.io/github/v/release/shiyifei05325/rag-agent-assistant?label=release)](https://github.com/shiyifei05325/rag-agent-assistant/releases)
+[![license](https://img.shields.io/github/license/shiyifei05325/rag-agent-assistant)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Pages](https://img.shields.io/badge/%E9%A1%B9%E7%9B%AE%E4%B8%BB%E9%A1%B5-GitHub%20Pages-2563EB?logo=githubpages&logoColor=white)](https://shiyifei05325.github.io/rag-agent-assistant/)
 
 「智办公」是一个可直接在本机运行的 RAG + Agent Web 应用：用 Streamlit 提供中文界面，用本地 Chroma 持久化知识库，通过 OpenAI 兼容接口调用 DeepSeek、硅基流动、智谱等厂商的大模型与向量模型，并用 LangChain 1.x / LangGraph 的 `create_agent` 实现工具调用循环。
 
@@ -37,6 +43,7 @@
 16. [常见问题（FAQ）](#十六常见问题faq)
 17. [已知限制与后续优化](#十七已知限制与后续优化)
 18. [说明](#十八说明)
+19. [开源许可](#十九开源许可)
 
 ---
 
@@ -246,6 +253,9 @@ sequenceDiagram
 
 ```text
 rag-agent-assistant/
+├── .github/
+│   └── workflows/
+│       └── tests.yml               # GitHub Actions：在 Ubuntu + Python 3.13 上运行全量 pytest
 ├── app.py                          # Streamlit 入口：侧边栏、对话、来源与工具轨迹渲染
 ├── config.py                       # Settings、路径常量、.env 加载、占位符识别、脱敏
 ├── .gitattributes                  # 统一 LF 换行；PNG / PDF 按二进制处理
@@ -254,8 +264,12 @@ rag-agent-assistant/
 ├── requirements-deck.txt           # 仅重新生成项目讲解 PDF 时需要：playwright
 ├── .env.example                    # 配置模板（复制为 .env 后填写真实密钥）
 ├── .gitignore                      # 忽略 .env、索引、上传文档、缓存与系统文件
+├── LICENSE                         # MIT 开源许可证
+├── CHANGELOG.md                    # 版本更新记录（Keep a Changelog 风格）
 ├── README.md
 ├── docs/
+│   ├── index.html                  # GitHub Pages 项目主页（静态展示页）
+│   ├── .nojekyll                   # 关闭 Jekyll 处理，按静态文件发布
 │   ├── 智办公项目讲解.pdf           # 14 页 16:9 项目讲解稿（面试/答辩用）
 │   ├── screenshots/                # 界面截图：首页、RAG、Agent 工具轨迹、PDF 页码来源
 │   └── deck/                       # 讲解稿源文件：HTML/CSS、裁剪素材与 build_pdf.py
@@ -811,3 +825,14 @@ Agent 模式依赖模型的工具调用能力，请选择支持 Function Calling
 - 仓库不包含任何真实 API Key；`.env` 已被 `.gitignore` 忽略，提交前请确认没有误提交密钥或用户文档。
 - 依赖版本采用区间约束，未锁死小版本；如遇到上游大版本不兼容，请以 `requirements.txt` 的区间与 `config.py` 的配置项为准。
 - 本机实测结果见 15.4；其中真实厂商模型与真实 DuckDuckGo 搜索结果尚未验证，请在填入真实 Key 并确认网络后可复验。README 中的「预期结果」用于说明验收口径，不替代实际验证。
+- 版本记录见 [CHANGELOG.md](CHANGELOG.md)；最新发布见 [GitHub Releases](https://github.com/shiyifei05325/rag-agent-assistant/releases)；在线主页见 [GitHub Pages](https://shiyifei05325.github.io/rag-agent-assistant/)。
+- 如果这个项目对你有帮助，欢迎在 GitHub 点一个 Star ⭐。
+
+---
+
+## 十九、开源许可
+
+本项目基于 [MIT License](LICENSE) 开源，Copyright © 2026 shiyifei05325。
+
+- 允许自由使用、复制、修改、合并、发布、分发、再许可和销售本软件的副本，但需在副本中保留版权声明与许可声明。
+- 软件按「原样」提供，不附带任何明示或暗示的担保。
